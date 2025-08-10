@@ -1,5 +1,5 @@
 Example file below
-- maps go it src/maps/ - look there for examples.
+- maps go in src/maps/ - look there for examples.
 - the supported servers are vllm (running on port 5000), openai, and openrouter.
 - basic character description is free text. I usually start with a short physical dscp for image generation, but CG hasn't incorporated images yet.
 - drives are pretty free form at the moment, provide at least one.
