@@ -10,4 +10,5 @@ an SGLang (sgl) @function decorator in front of a python def declares it to cont
  - So? doesn't KV caching take care of that? Well, some of it maybe, but not all of it. And if you have a 15k token prefix (e.g. your planning language spec) and all you want to do is a few tokens of next-step reasoning, the cost of sending those 15k tokens into the engine so it can lookup the KV cache entries is prohibitive. A typical internal reasoning 'step' (ie, single tool use) in Cognitive Workbench can involve 6 such gen calls - so 6 such token prefix re-ingests. Per internal reasoning step!
 
 The Cognitive Workbench incremental planner is at its core a basic React loop over a set of primitives and tools, which in turn operate over a simple data model [[Data Model]].
+ - tools can be complex, as can be their descriptions. the incremental planner starts with a simple list of all available tools, and imports details about specific tools as needed into the current reasoning context (sgl state)
 
