@@ -5,6 +5,6 @@ Whew. Where shall we start. I think on this page I'll expand a bit on basic visi
 - incremental planning and SGLang [[Incremental Planning]]
 - memory model: notes, collections, and layered tools [[Data Model]]
 - saved plans and goals [[Saved Plans and Goals]]
-- LLM frustration [[LLM Recomendations]]
+- LLM frustration [[LLM Recomendation]]
 - plans and directions...
 
