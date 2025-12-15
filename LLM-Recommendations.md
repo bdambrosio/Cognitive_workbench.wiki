@@ -7,6 +7,8 @@ Qwen/Qwen2.5-14B-Instruct is a second choice, scores lower on mmlu, but does run
 
 Most smaller models can't follow the large complex plan language spec. 
 
-Most 28B or larger coder models (figures a coder could follow a language spec, right?) I can't get to run in SGLang on my RTX6000 pro (Blackwell) - the card is *Not* well supported yet in SGLang. Another issue is SGLang assumes the wrong size for shared-memory on this card. 
+Most 28B or larger coder models (figures a coder could follow a language spec, right?) I can't get to run in SGLang on my RTX6000 pro (Blackwell) - the card is *Not* well supported yet in SGLang. Another issue is SGLang assumes the wrong size for shared-memory on this card.
+
+You may need to play with --attention-backend. e.g., I just updated sglang, and now I need --attention-backend flashinfer. Yesterday I didn't. Hmm 
 
 Sigh. 
