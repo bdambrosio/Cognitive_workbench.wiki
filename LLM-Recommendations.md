@@ -5,11 +5,11 @@ Most Qwen3, for example, *won't* run in FP8 or nv..4, something about kernel dim
 - Qwen/Qwen3-Coder-30B-A3B-Instruct had been my goto, but it is substantially slower than Instruct. 
 - Most FP8 quants of most models won't run. 
 - Somewhat to my surprise, just discovered all the following run and score >= 0.90 on high_school_physics mmlu_eval
--- Qwen/Qwen3-4B-Instruct-2507 reasons well!
- - Qwen/Qwen3-VL-8B-Instruct reasons well.
- - Qwen/Qwen3-8B reasons well
- - Qwen/Qwen3-VL-2B-Instruct - reasons well, *Blazing fast!*
- - Qwen/Qwen2.5-14B-Instruct is a second choice, scores lower on mmlu, but does run, and would pbly run in 4 bit AWQ. 
+    - Qwen/Qwen3-4B-Instruct-2507 reasons well!
+    - Qwen/Qwen3-VL-8B-Instruct reasons well.
+    - Qwen/Qwen3-8B reasons well
+    - Qwen/Qwen3-VL-2B-Instruct - reasons well, *Blazing fast!*
+    - Qwen/Qwen2.5-14B-Instruct is a second choice, scores lower on mmlu, but does run, and would pbly run in 4 bit AWQ. 
 
 Most smaller models can't follow the large complex plan language spec. 
 
