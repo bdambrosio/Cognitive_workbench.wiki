@@ -6,5 +6,6 @@ Whew. Where shall we start. I think on this page I'll expand a bit on basic visi
 - memory model: notes, collections, and layered tools [[Data Model]]
 - saved plans and goals [[Saved Plans and Goals]]
 - LLM frustration [[LLM Recommendations]]
+- ScienceWorld [[AllenAI/ScienceWorld]]
 - plans and directions...
 
