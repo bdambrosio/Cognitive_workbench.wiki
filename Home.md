@@ -7,5 +7,6 @@ Whew. Where shall we start. I think on this page I'll expand a bit on basic visi
 - saved plans and goals [[Saved Plans and Goals]]
 - LLM frustration [[LLM Recommendations]]
 - ScienceWorld [[AllenAI/ScienceWorld]]
+- Minecraft! [[Minecraft]]
 - plans and directions...
 
