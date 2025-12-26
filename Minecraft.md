@@ -3,9 +3,9 @@
 Skeleton install. Minecraft is a big world, but with gpt-5.2 (or gemini 3 pro) help this should only take an hour or 2 total:
 - First install minecraft server. Once downloaded, I set creative, then run:
 - Downloads/minecraft/server$ java -Xmx4G -Xms2G -jar server-1.20.4.jar nogui
-- Install mineflayer (I forget how, part of Voyager?)
+- Install mineflayer (npm install mineflayer@latest)
 - then (mineflayer_bot.js will be in scenarions/minecraft shortly):
-- node mineflayer_bot.js
+  - node mineflayer_bot.js
 - finally, if you want to watch or play in the same world with Jill, install the java client, then run
   - client / viewer: minecraft-launcher
   - Client will grab the cursor. Grr. Use **`F3 + P`** to stop the game from pausing when you look away. 
