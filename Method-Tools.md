@@ -385,7 +385,7 @@ This metadata enables:
 
 ### Limitations
 
-- **No method recursion**: Method tools cannot invoke other method tools
+- **No method recursion**: Method tools cannot invoke other method tools (yet - not a big deal, just haven't gotten to it)
 - **Bounded execution**: Methods have maximum step limits
 - **State is conceptual**: Runtime state (like `explored_directions`) is tracked by the LLM, not enforced
 
