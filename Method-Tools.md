@@ -95,9 +95,8 @@ Important limitations, especially regarding recursion.
 
 ```
 #LIMITATIONS:
-- Method tools cannot invoke other method tools (prevents recursion and complexity)
 - To loop within a method, use "Return to STEP X" (internal loop within this method execution)
-- If a method needs another method's functionality, return control to the outer planner
+- If a method needs another method's functionality, it can use it directly
 ```
 
 #### 5. RUNTIME STATE
