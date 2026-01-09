@@ -1,0 +1,128 @@
+# Tools & Primitives
+
+Tools are the executable units that agents can invoke. They come in two flavors: **primitives** (built-in infospace operations) and **Python tools** (custom implementations).
+
+## Tool Structure
+
+Each tool is defined by two files:
+- `Skill.md`: Tool interface/contract (inputs, outputs, behavior, examples)
+- `tool.py`: Implementation (for Python tools only)
+
+**Tool Locations:**
+- Core tools: `src/tools/<tool-name>/`
+- World tools: `src/world-tools/<world_name>/<tool-name>/`
+
+## Uniform Return Format
+
+**All tools must return a uniform dictionary** via `InfospaceExecutor._create_uniform_return()`:
+
+```python
+{
+    "status": "success" | "failed",
+    "data": <raw_value>,  # Dict/list/etc. on success, or reason/value on failure
+    "value": <formatted_string>,  # Display/logging string (may be truncated)
+    "reason": <failure_reason>,  # Only present on failure
+    "resource_id": <resource_id>  # Optional: ID of created/updated resource
+}
+```
+
+**Critical:** When consuming tool outputs programmatically, **use `result["data"]`, not `result["value"]`**. The `value` field is for display/logging and may be truncated.
+
+## Tool Catalog
+
+The planner sees tools grouped by **source**:
+- **World tools first** (e.g., `#MINECRAFT`)
+- **Core infospace tools** (`#INFOSPACE CORE`)
+
+Each tool entry includes:
+- `description`: Brief description for tool catalog
+- `source`: `"core"` or `"<world_name>"`
+- `schema_hint`: JSON schema for arguments (if available)
+- `type`: `"method"` for method tools, omitted for standard tools
+
+## Primitives
+
+Built-in infospace operations executed directly by `InfospaceExecutor`:
+
+**Storage:**
+- `save`, `load`, `create-note`, `create-collection`
+
+**Computation:**
+- `apply`, `map`, `coerce`
+
+**Indexing & Search:**
+- `index`, `search-notes`, `search-collections`, `search-within-collection`
+
+**Structured Operations:**
+- `project`, `pluck`, `filter-structured`, `sort`, `join`
+
+**Communication:**
+- `say`, `think`
+
+## Python Tools
+
+Custom tools implemented in Python. Must follow conventions:
+
+**Function Signature:**
+```python
+def tool(input_value=None, **kwargs):
+    executor: InfospaceExecutor = kwargs.get("executor")
+    if not executor:
+        return executor._create_uniform_return(
+            status="failed",
+            reason="executor not available",
+            value=None
+        )
+    # ... tool logic ...
+    return executor._create_uniform_return(
+        status="success",
+        data=<raw_result>,
+        value=<formatted_string>
+    )
+```
+
+**Required:**
+- Top-level `tool()` function
+- Retrieve `executor` from `kwargs`
+- Use `executor._create_uniform_return()` for all returns
+- Use `executor.execute_action_with_log()` for nested tool calls
+
+## Method Tools
+
+Special tools that define **protocols** rather than direct actions. The planner executes these as bounded inner loops.
+
+**Characteristics:**
+- Defined with `type: method` in `Skill.md` frontmatter
+- Protocol defined as numbered steps in `Skill.md` body
+- Planner interprets protocol and selects tools at each step
+- Cannot invoke other method tools (prevents recursion)
+
+See [[Method-Tools]] for detailed documentation.
+
+## Tool Loading
+
+Tools are loaded on executor initialization:
+1. Core tools from `src/tools/` (always loaded)
+2. World tools from `src/world-tools/<world_name>/` (if `world_config.world_name` is set)
+
+Tools are discovered by scanning subdirectories for `Skill.md` files.
+
+## Tool Execution Flow
+
+```
+Planner selects tool
+  └─> InfospaceExecutor.execute_action()
+       ├─> If primitive → execute directly
+       ├─> If Python tool → import and call tool()
+       └─> If method tool → run_method_protocol() (inner loop)
+            └─> Planner executes protocol steps iteratively
+```
+
+## Best Practices
+
+1. **Always use `_create_uniform_return()`**: Ensures consistent format
+2. **Return raw data in `data`**: Don't truncate or format for `data` field
+3. **Format `value` for display**: Human-readable string for logging/UI
+4. **Handle executor absence**: Check for `executor` in kwargs
+5. **Use `execute_action_with_log()`**: For nested tool calls (ensures logging)
+6. **Document clearly**: `Skill.md` should be precise and minimal for LLM consumption

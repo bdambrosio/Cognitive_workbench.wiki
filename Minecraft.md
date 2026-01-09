@@ -1,40 +1,220 @@
-#Minecraft!#
+# Minecraft Integration
 
-Skeleton install. Minecraft is a big world, but with gpt-5.2 (or gemini 3 pro) help this should only take an hour or 2 total:
-- First install minecraft server. Once downloaded, I set creative, then run:
-- Downloads/minecraft/server$ java -Xmx4G -Xms2G -jar server-1.20.4.jar nogui
-- install minecraft-launcher
-- put fabric (a side loader for stuff.) fabric-api-0.97.3+1.20.4.jar, into ~/.minecraft/mods/
-- copy scenarions/minecraft/bridge.py into ~/.minecraft/mods
-- finally, run
-  - client / viewer: minecraft-launcher
-  - \bridge - that's \bridge in the client window, needed to start the minescript bridge for Jill.
-  - Client will grab the cursor. Grr. Use **`F3 + P`** to stop the game from pausing when you look away. 
-  - Then just open the Chat (`/') to free the mouse cursor.
+Minecraft support enables agents to interact with a Minecraft world via the Minescript 4.0 bridge.
 
-run jill-minecraft.yaml after the minecraft server, client, bridge are running.
+## Setup
 
-in the viewer window (again I assume you know something about minecraft, I think you only need to do this once, and only if you want to give Jill superuser powers):
-- /op bdambrosi1947
+### Prerequisites
+1. **Minecraft Server** (1.20.4):
+   ```bash
+   java -Xmx4G -Xms2G -jar server-1.20.4.jar nogui
+   ```
 
+2. **Fabric Mod Loader**:
+   - Install Fabric API: `fabric-api-0.97.3+1.20.4.jar`
+   - Place in `~/.minecraft/mods/`
 
-Mouse / keyboard operation of minecraft from client (minimal, again, minecraft is its own large world):
-W / A / S / D → move forward / left / back / right
-Mouse → look around
-Space → move up
-Shift (usually Left Shift) → move down
-So if you’re flying and want to descend:
-Hold Shift
+3. **Minescript Bridge**:
+   - Copy `scenarios/minecraft/bridge.py` to `~/.minecraft/mods/`
+   - In Minecraft client, type `\bridge` to start the bridge
+   - Bridge runs on `http://localhost:3003` (default)
 
+4. **Client Configuration**:
+   - Press `F3 + P` to prevent pause on focus loss
+   - Open chat (`/`) to free mouse cursor
+   - Optional: `/op <username>` to grant superuser powers
 
-possible early tasks for Jill (in the Jill UI entry window, press submit to run):
-check status, report health.
+### Running
+```bash
+cd src
+python3 launcher.py scenarios/jill-minecraft.yaml --ui
+```
 
-“Determine whether you are standing on a solid stone platform or the surface of a larger underground structure.”
+## World State
 
-“Find and report the nearest block that is not stone.”
+### Navigation History (`world_state.nav`)
 
-“Find a block that could plausibly be useful for building or crafting.”
+Navigation state is stored as a **list** (most recent first):
+```json
+{
+  "nav": [
+    {
+      "pose": {"x": -123.5, "y": 73.0, "z": -153.5, "yaw": 180},
+      "support_here": "solid",
+      "fell": false,
+      "was_fall": false,
+      "timestamp": "2024-01-15T10:30:00"
+    },
+    ...
+  ]
+}
+```
 
-Notes:
-There are a number of .md files in scenarios/minecraft. These are loaded at startup into a collection named minecraft, so Jill can search as needed. This set will probably grow.
+**Properties:**
+- Bounded to 100 entries (oldest discarded)
+- `nav[0]` is current state
+- `nav[1:]` is history (for backtracking)
+- Yaw normalized to **0-360** range (never negative)
+
+### Initialization
+
+The `init` tool (`minecraft/init`) is **automatically executed** on executor startup:
+1. Gets current status via `mc-status`
+2. Normalizes pose via `nav-turn` (block center, cardinal yaw, pitch zero)
+3. Updates `world_state.nav[0]` with normalized state
+
+## Navigation Tools
+
+### Atomic Navigation Primitives
+
+**`nav-turn`** - Change orientation:
+- Directions: `right` (+90°), `left` (-90°), `back` (+180°), `forward` (align only)
+- Always results in cardinal yaw (0°, 90°, 180°, 270°)
+- Snaps to block center, sets pitch to 0°
+- Never changes position
+
+**`nav-move`** - Single forward step:
+- Moves forward one block (relative to facing)
+- Validates landing with `mc-status` + `mc-observe-blocks`
+- Snaps to block center after move
+- Updates `world_state.nav` history
+
+**`nav-climb`** - Climb up one block:
+- Checks clearance above
+- Jumps if needed
+- Validates landing
+- Updates nav history
+
+**`nav-descend`** - Descend one block:
+- Checks drop distance
+- Moves forward and down
+- Validates landing
+- Updates nav history
+
+**`nav-backtrack`** - Recover previous position:
+- Uses `world_state.nav[1:]` history
+- Attempts to return to previous safe position
+- Useful after falls or dead ends
+
+### Path Planning Tools
+
+**`path-frontier`** - Find unexplored directions:
+- Analyzes current cell and adjacent cells
+- Returns directions with unexplored terrain
+- Uses SpatialMap for cell data
+
+**`path-explore`** - Systematic exploration:
+- Uses `path-frontier` to find unexplored directions
+- Moves toward frontier
+- Updates map as it explores
+
+## Observation Tools
+
+**`mc-status`** - Get agent state:
+- Position, yaw (normalized 0-360), pitch
+- Health, food, vertical state
+- Returns structured data with normalized yaw
+
+**`mc-observe-blocks`** - Observe nearby blocks:
+- Scans blocks in a region around agent
+- Returns block types and positions
+- Used by `mc-map-update` for mapping
+
+**`mc-observe-entities`** - Observe entities:
+- Mobs, items, other entities
+- Returns entity types and positions
+
+**`mc-observe-items`** - Observe items:
+- Items on ground or in containers
+- Returns item types and positions
+
+## Mapping
+
+### SpatialMap
+
+Minecraft uses a **cell-based spatial memory** (`SpatialMap`) instead of Collection-based logs:
+- Cells keyed by `(x, z)` coordinates
+- Each cell stores: support, surface, hazards, resources, observability, waypoints
+- Persisted to `scenarios/minecraft/resources/Jill_spatial_map.json`
+
+**`mc-map-update`** - Update spatial map:
+- Checks if current location is already mapped
+- Auto-invokes `mc-observe-blocks` if unmapped
+- Updates cell data with observation results
+- Auto-saves SpatialMap
+
+**`mc-map-query`** - Query spatial map:
+- Query types: `cell`, `nearest`, `waypoint`, `unexplored`
+- Returns cell data or lists of matching cells
+- Legacy Collection-based queries deprecated
+
+**`mc-map-visualize`** - Visualize map:
+- Generates visualization of mapped cells
+- Shows support, hazards, resources
+
+**`mc-waypoint`** - Mark waypoint:
+- Stores waypoint name in SpatialMap cell
+- Auto-queries `mc-status` if coordinates not provided
+- Queryable via `mc-map-query` with `query_type: "waypoint"`
+
+## Interaction Tools
+
+**`mc-attack`** - Attack entity/block
+**`mc-dig`** - Break block
+**`mc-place`** - Place block
+**`mc-place-until-supported`** - Place block with support check
+**`mc-pickup`** - Pick up item
+**`mc-drop`** - Drop item
+**`mc-open`** - Open container/block
+**`mc-close`** - Close container
+**`mc-use`** - Use item/block
+**`mc-craft`** - Craft item
+**`mc-equip`** - Equip item
+**`mc-unequip`** - Unequip item
+**`mc-inventory`** - List inventory
+**`mc-respawn`** - Respawn agent
+**`mc-wait`** - Wait for duration
+**`mc-stop`** - Stop current action
+**`mc-say`** - Send chat message
+
+## Tool Conventions
+
+All Minecraft tools:
+- Use `executor._create_uniform_return()` for results
+- Update `world_state.nav` on position/orientation changes
+- Normalize yaw to 0-360 before storing
+- Use `executor.execute_action_with_log()` for nested calls
+- Follow uniform return format (see [[Tools]])
+
+## Resources
+
+- **SpatialMap**: `scenarios/minecraft/resources/Jill_spatial_map.json`
+- **Documentation**: `scenarios/minecraft/*.md` files loaded into `minecraft` Collection
+- **Bridge**: `scenarios/minecraft/bridge.py` (Minescript 4.0)
+
+## Example Tasks
+
+**Check status:**
+```
+{"type": "mc-status", "out": "$status"}
+```
+
+**Navigate and map:**
+```
+{"type": "nav-turn", "direction": "right", "out": "$turn"}
+{"type": "nav-move", "out": "$move"}
+{"type": "mc-map-update", "out": "$map"}
+```
+
+**Explore systematically:**
+```
+{"type": "path-frontier", "out": "$frontier"}
+{"type": "path-explore", "out": "$explore"}
+```
+
+## Notes
+
+- All yaw values normalized to 0-360 (Minescript may return negative values)
+- Navigation history bounded to 100 entries
+- SpatialMap replaces legacy Collection-based map storage
+- `init` tool auto-executes on startup to normalize initial pose
