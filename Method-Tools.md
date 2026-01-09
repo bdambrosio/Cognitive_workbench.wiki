@@ -1,5 +1,5 @@
 # Method Tools: Protocol-Based Tool Execution
-
+## deprecated as of 1/1/2026 - python tools that call subplanner when needed are simpler to debug and more reliable 
 ## Overview
 
 Method tools are a special class of tools that encapsulate multi-step protocols executed by the planner itself. Unlike standard tools that execute code or primitives directly, method tools define a sequence of steps that the planner interprets and executes iteratively, creating an "inner loop" within the outer planning loop.
