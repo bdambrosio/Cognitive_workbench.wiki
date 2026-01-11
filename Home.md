@@ -9,5 +9,6 @@ Whew. Where shall we start. I think on this page I'll expand a bit on basic visi
 - LLM frustration [[LLM Recommendations]]
 - ScienceWorld [[AllenAI/ScienceWorld]]
 - Minecraft! [[Minecraft]]
+- Continual Learning [[Continual Learning]]
 - plans and directions...
 
