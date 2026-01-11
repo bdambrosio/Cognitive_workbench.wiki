@@ -1,5 +1,7 @@
 ScienceWorld is a playground for RL agents (or at least those willing to explore, since information is minimal).
 
+**Standard 'world' disclaimer: Worlds are intended to drive platform research, not as useful places in themselves. As such they are bare skeletons to find where the platform breaks, or as challenges for tool construction. Don't expect this one to do anything useful **
+
 **Change 12/25/2025** .yaml files now define worlds, and all saved data is local to science world now
 
 Jill-Waterplant will initialize ScienceWorld. You can then give her a goal.
