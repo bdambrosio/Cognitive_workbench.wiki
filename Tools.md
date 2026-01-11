@@ -1,10 +1,13 @@
 # Tools & Primitives
-
-Tools are the executable units that agents can invoke. They come in two flavors: **primitives** (built-in infospace operations) and **Python tools** (custom implementations).
+Tools are the executable units that agents can invoke. 
+- They come in two flavors: **primitives** (built-in infospace operations) and **external**.
+- External tools can be any one of three types: 
+    - *instruction* tools are text that is added to the planner context - generally 'how to' hints
+    - *llm* tools contain a text prompt and invoke the internal llm 
+    - *Python* tools run the tool method in a required tool.py file in the same directory as the Skill.md
 
 ## Tool Structure
-
-Each tool is defined by two files:
+Each tool is defined by its Skill.md file:
 - `Skill.md`: Tool interface/contract (inputs, outputs, behavior, examples)
 - `tool.py`: Implementation (for Python tools only)
 
