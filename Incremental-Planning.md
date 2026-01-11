@@ -121,18 +121,6 @@ AUDIT:
   - verdict: UNSUPPORTED
 
 DONE:  NO
-NEXT_TASK: 
-AUDIT:  - The extracted data is complete and accurate for the two-week period.
-  - scope: global
-  - verdict: UNSUPPORTED
-- The data is ready to be formatted into a clean, readable report.
-  - scope: global
-  - verdict: UNSUPPORTED
-- No further data extraction or validation is needed.
-  - scope: global
-  - verdict: UNSUPPORTED
-
-DONE:  NO
 NEXT_TASK:  Use the generate-note tool to create a nicely formatted report of the two-week weather forecast based on the structured data.
 REQUEST_TOOLS:  ["generate-note"]
 ```
