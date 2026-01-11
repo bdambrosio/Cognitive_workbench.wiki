@@ -5,7 +5,7 @@
 
 Having said that, current (1/11/2026) tools seem to be the beginning of basic navigation capability in Minecraft. Nothing is ever guaranteed in minecraft, the challenge for the planner is to recover and adapt in a hostile (in the sense of unpredictable) environment.
 
-Minecraft support enables agents to interact with a Minecraft world via the Minescript 4.0 bridge.
+Minecraft support enables agents to interact with a Minecraft world via the Minescript 4.0 bridge. Minecraft is a large and complex software stack, if you aren't familiar with it, be prepared for learning curve to get all the pieces running.
 
 ## Setup
 
@@ -15,21 +15,25 @@ Minecraft support enables agents to interact with a Minecraft world via the Mine
    java -Xmx4G -Xms2G -jar server-1.20.4.jar nogui
    ```
 
+2. Minecraft client:
+   - find the minecraft-launcher client somewhere and download it.
+
 2. **Fabric Mod Loader**:
    - Install Fabric API: `fabric-api-0.97.3+1.20.4.jar`
    - Place in `~/.minecraft/mods/`
 
 3. **Minescript Bridge**:
-   - Copy `scenarios/minecraft/bridge.py` to `~/.minecraft/mods/`
+   - Copy (or better, ln -s) `scenarios/minecraft/bridge.py` to `~/.minecraft/mods/`
+   - run minecraft-launcher to launch the client 
    - In Minecraft client, type `\bridge` to start the bridge
-   - Bridge runs on `http://localhost:3003` (default)
+   - Bridge runs on `http://localhost:3003` (default) (sometimes it hangs on to port on exit, which will cause problems on restart, beware)
 
 4. **Client Configuration**:
    - Press `F3 + P` to prevent pause on focus loss
-   - Open chat (`/`) to free mouse cursor
+   - Open chat (`/` or '\') to free mouse cursor
    - Optional: `/op <username>` to grant superuser powers
 
-### Running
+### Running the agent
 ```bash
 cd src
 python3 launcher.py scenarios/jill-minecraft.yaml --ui
