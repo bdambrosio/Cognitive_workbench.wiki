@@ -3,7 +3,7 @@
 
 **Standard 'world' disclaimer: Worlds are intended to drive platform research, not as useful places in themselves. As such they are bare skeletons to find where the platform breaks, or as challenges for tool construction. Don't expect this one to do anything useful **
 
-Having said that, current (1/1/2026) tools seem to be the beginning of basic navigation capability in Minecraft. Nothing is ever guaranteed in minecraft, the challenge for the planner is to recover and adapt in a hostile (in the sense of unpredictable) environment.
+Having said that, current (1/11/2026) tools seem to be the beginning of basic navigation capability in Minecraft. Nothing is ever guaranteed in minecraft, the challenge for the planner is to recover and adapt in a hostile (in the sense of unpredictable) environment.
 
 Minecraft support enables agents to interact with a Minecraft world via the Minescript 4.0 bridge.
 
