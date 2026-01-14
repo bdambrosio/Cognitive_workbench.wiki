@@ -1,3 +1,24 @@
+
+** 1/12/2026 - my favorite model is Qwen/Qwen3-Next-80B-Instruct-FP8. However, you need a one-line patch in SGLang to run it:
+- in sglang/srt/layers/attention/attention_registry.py
+```
+    if runner.hybrid_gdn_config is not None:
+        if is_blackwell():
+            assert (
+                runner.server_args.attention_backend == "triton"
+                or runner.server_args.attention_backend == "trtllm_mha"
+            ), "triton or trtllm_mha backend are the only supported backends on Blackwell GPUs for hybrid GDN models, use --attention-backend triton or --attention-backend trtllm_mha to specify the backend."
+```
+
+add this line to allow flashinfer:
+```
+or runner.server_args.attention_backend == "flashinfer"
+```
+
+
+
+
+
 SGLang can be quite frustrating if, like me, you don't have enough GPU Ram and are always looking for a better quantized model.
 Most Qwen3, for example, *won't* run in FP8 or nv..4, something about kernel dimension mismatch (Yeah, I've tried patches, triton, ... ideas welcome. Probably just have to wait for SGLang update. Maybe next month...)
 
