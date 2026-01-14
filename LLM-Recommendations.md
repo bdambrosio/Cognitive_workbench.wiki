@@ -1,5 +1,5 @@
 
-** 1/12/2026 - my favorite model is Qwen/Qwen3-Next-80B-Instruct-FP8. However, you need a one-line patch in SGLang to run it:
+** 1/12/2026 - my favorite model is Qwen/Qwen3-Next-80B-Instruct-FP8. However, you need a one-line patch in SGLang to run it**:
 - in sglang/srt/layers/attention/attention_registry.py
 ```
     if runner.hybrid_gdn_config is not None:
